@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Risky Storm Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{
+    font-family: Arial;
+    text-align:center;
+    background:#0f0f1a;
+    color:white;
+    padding:20px;
+}
+
+button{
+    padding:15px;
+    font-size:18px;
+    margin:10px;
+    border:none;
+    border-radius:10px;
+}
+
+#multiplier{
+    font-size:50px;
+    margin:20px;
+}
+
+.ladder{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.step{
+    width:40px;
+    height:40px;
+    background:#222;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.active{
+    background:#00ffaa;
+    color:black;
+}
+</style>
+</head>
+
+<body>
+
+<h2>⚡ Risky Storm Prototype</h2>
+
+<div id="multiplier">1.00x</div>
+
+<button onclick="startRound()">Start Round</button>
+<button onclick="cashout()">Cashout</button>
+
+<div class="ladder" id="ladder"></div>
+
+<div id="message"></div>
+
+<script>
+
+/* Game State */
+let multiplier = 1;
+let step = 0;
+let playing = false;
+let roundProfit = 0;
+
+/* Create Ladder Visual */
+const ladderContainer = document.getElementById("ladder");
+
+for(let i=1;i<=10;i++){
+    let div=document.createElement("div");
+    div.className="step";
+    div.id="step"+i;
+    div.innerText=i;
+    ladderContainer.appendChild(div);
+}
+
+/* Start Round */
+function startRound(){
+    if(playing) return;
+
+    resetRound();
+    playing = true;
+
+    gameLoop();
+}
+
+/* Cashout */
+function cashout(){
+    if(!playing) return;
+
+    let win = multiplier;
+    roundProfit += win;
+
+    document.getElementById("message").innerText =
+        "💰 Cashout! You won " + win.toFixed(2) + "x";
+
+    endRound();
+}
+
+/* Game Loop */
+function gameLoop(){
+
+    if(!playing) return;
+
+    step++;
+
+    if(step > 10){
+        triggerStorm();
+        return;
+    }
+
+    updateLadder();
+
+    /* Survival Probability */
+    let survivalChance = 0.90;
+
+    if(Math.random() > survivalChance){
+        document.getElementById("message").innerText =
+            "❌ Round Lost!";
+        endRound();
+        return;
+    }
+
+    multiplier += 0.17;
+
+    document.getElementById("multiplier").innerText =
+        multiplier.toFixed(2)+"x";
+
+    setTimeout(gameLoop,800);
+}
+
+/* Storm Phase */
+function triggerStorm(){
+
+    document.getElementById("message").innerText =
+        "🌩 Storm Phase Activated...";
+
+    setTimeout(()=>{
+        if(Math.random()<0.08){
+            let eyeEvent = Math.random()<0.02;
+
+            if(eyeEvent){
+                multiplier *= 4;
+                document.getElementById("message").innerText =
+                    "👁 Legendary Eye Event!";
+            }
+
+            document.getElementById("multiplier").innerText =
+                multiplier.toFixed(2)+"x";
+        }else{
+            document.getElementById("message").innerText =
+                "🌫 Storm Missed";
+        }
+    },1500);
+}
+
+/* Ladder Visual Update */
+function updateLadder(){
+    for(let i=1;i<=10;i++){
+        document.getElementById("step"+i).classList.remove("active");
+    }
+
+    if(step<=10){
+        document.getElementById("step"+step).classList.add("active");
+    }
+}
+
+/* End Round */
+function endRound(){
+    playing=false;
+}
+
+/* Reset */
+function resetRound(){
+    multiplier=1;
+    step=0;
+
+    for(let i=1;i<=10;i++){
+        document.getElementById("step"+i).classList.remove("active");
+    }
+
+    document.getElementById("multiplier").innerText="1.00x";
+    document.getElementById("message").innerText="";
+}
+
+</script>
+
+</body>
+</html>
